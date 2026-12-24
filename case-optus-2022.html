@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Optus breach happened: a forgotten web address | Cyber Heists</title>
+<meta name="description" content="In September 2022 an attacker reached the records of about 9.5 million Optus customers. Regulators allege an unused web address was left open. The fix.">
+<link rel="canonical" href="https://thecyberheists.com/case-optus-2022.html">
+<meta property="og:title" content="How the Optus breach happened: a forgotten web address and a 4-year-old coding error">
+<meta property="og:description" content="In September 2022 an attacker reached the records of about 9.5 million Optus customers. Regulators allege an unused web address was left open. The fix.">
+<meta property="og:image" content="https://thecyberheists.com/og.jpg">
+<meta property="og:url" content="https://thecyberheists.com/case-optus-2022.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How the Optus breach happened: a forgotten web address and a 4-year-old coding error", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Organization", "name": "Cyber Heists"}, "publisher": {"@type": "Organization", "name": "Cyber Heists", "logo": {"@type": "ImageObject", "url": "https://thecyberheists.com/avatar.png"}}, "image": "https://thecyberheists.com/og.jpg", "mainEntityOfPage": "https://thecyberheists.com/case-optus-2022.html"}</script>
+<style>
+@font-face{font-family:Bebas;src:url(bebas-neue-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Oswald;src:url(oswald-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Plex;src:url(ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--bg:#0b0b0d;--panel:#141417;--line:#2a2a30;--text:#ededed;--dim:#a3a3ab;--amber:#f5a623;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(245,166,35,.08),transparent 60%),var(--bg);color:var(--text);font:400 18px/1.7 Oswald,system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+a{color:var(--amber)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:Plex,ui-monospace,monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1,h2,h3{font-family:Bebas,Oswald,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.05}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,11,13,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-family:Bebas;font-size:26px;letter-spacing:.12em}
+.brand img{width:36px;height:36px;border-radius:50%}
+.navlinks{display:flex;gap:22px;font-size:15px}
+.navlinks a{text-decoration:none;color:var(--dim)}.navlinks a:hover{color:var(--text)}
+article{max-width:720px;margin:0 auto;padding:64px 20px 40px}
+article h1{font-size:clamp(42px,7vw,68px);margin:14px 0 18px}
+.meta{color:var(--dim);font-size:15px;margin-bottom:34px}
+article h2{font-size:clamp(30px,4.5vw,40px);margin:44px 0 12px}
+article p{margin-bottom:18px}
+article ul,article ol{margin:0 0 20px 22px}
+article li{margin-bottom:8px}
+.lead{font-size:21px;color:var(--text)}
+.case{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;background:var(--panel);padding:20px 22px;margin:26px 0}
+.case p:last-child{margin-bottom:0}
+.kit{margin:40px 0 10px;padding:22px 24px;border:1px solid var(--amber);border-radius:10px;background:var(--panel)}
+.kit h3{font-size:28px;margin:6px 0 8px}
+.kit p{color:var(--dim);font-size:16px;margin-bottom:14px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;padding:12px 18px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--text);font-weight:500;font-size:16px}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#111}
+.sources{font-size:14px;color:var(--dim);border-top:1px solid var(--line);margin-top:44px;padding-top:20px}
+.sources ol{margin-left:20px}.sources a{color:var(--dim)}
+.note{font-size:14px;color:var(--dim);font-style:italic}
+footer{padding:40px 0 60px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{text-decoration:none;margin-left:18px;color:var(--dim)}footer a:hover{color:var(--text)}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.watch{margin:36px 0 8px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:12px}
+.vid{position:relative;aspect-ratio:9/16;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.vid.wide{aspect-ratio:16/9}
+.vids.one{grid-template-columns:1fr}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--dim);font-size:15px;gap:6px}
+.soon b{font-family:Bebas;font-weight:400;font-size:24px;letter-spacing:.04em;color:var(--text);line-height:1.1}
+.more{margin-top:40px}.more ul{list-style:none;margin:10px 0 0}.more li{border-top:1px solid var(--line);padding:10px 0;margin:0}.more a{text-decoration:none}
+.callout{margin:30px 0;padding:18px 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.callout p{margin:0}
+.control{border:1px solid var(--amber);border-radius:10px;background:var(--panel);padding:20px 22px;margin:20px 0}
+.control ol{margin-bottom:0}
+table.tl{width:100%;border-collapse:collapse;font-size:16px;margin:10px 0 24px}
+table.tl th,table.tl td{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid var(--line)}
+table.tl th{font-family:Plex,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:400}
+table.tl td:first-child{white-space:nowrap;color:var(--dim);width:1%}
+article h3{font-size:26px;margin:26px 0 8px}
+.hub{max-width:1000px}
+.list{list-style:none;margin:18px 0 0}.list li{border-top:1px solid var(--line);margin:0}
+.list a{display:block;padding:14px 0;text-decoration:none;color:var(--text);font-size:19px;line-height:1.35}.list a:hover{color:var(--amber)}
+.list .mono{font-size:12px}.list small{display:block;color:var(--dim);font-size:15px;margin-top:2px}
+.fam{margin-top:40px}.fam p.d{color:var(--dim);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chips a{font-family:Plex,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--dim)}
+.chips a:hover{border-color:var(--amber);color:var(--text)}
+.ctl{border-top:1px solid var(--line);padding:14px 0}.ctl b{font-weight:500}.ctl div{font-size:15px;color:var(--dim);margin-top:4px}
+.ctl div a{margin-right:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.tile{display:block;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px 18px;text-decoration:none;color:var(--text)}
+.tile:hover{border-color:var(--amber)}.tile .mono{font-size:11px}.tile b{display:block;font-weight:500;font-size:18px;line-height:1.3;margin:6px 0}.tile span{color:var(--dim);font-size:15px}
+@media(max-width:640px){.navlinks .hide-sm{display:none}}
+.brand{white-space:nowrap}
+@media(max-width:560px){.brand{font-size:21px}.navlinks{gap:14px;font-size:14px}article{padding-top:40px}table.tl td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="/"><img src="avatar.png" alt="">CYBER HEISTS</a>
+  <div class="navlinks"><a href="case-files.html">Cases</a><a href="guides.html">Guides</a><a href="watch.html">Watch</a><a class="hide-sm" href="https://cyberheists.gumroad.com/" target="_blank" rel="noopener">Shop</a></div>
+</div></nav>
+
+<article>
+  <div class="mono">Case file · OPTUS 2022</div>
+  <h1>How the Optus breach happened: a forgotten web address and a 4-year-old coding error</h1>
+  <div class="meta">Published 2026-12-24 · 4 min read · Missing control: Decommission unused internet-facing interfaces</div>
+
+<p class="lead">In September 2022, an attacker reached the personal information of about 9.5 million current, former and prospective customers of Optus, one of Australia's largest phone companies.<sup>[5]</sup> A regulator alleges that the way in was a web address the company no longer needed.<sup>[1]</sup><sup>[3]</sup> This case file covers what the court filings claim, what is still in dispute, and the one control that was missing.</p>
+<h2>What happened</h2>
+<div class="case">
+<p>From September 17 to 20, 2022, someone sent requests to an Optus system that handed back customer records.<sup>[3]</sup> The exposed information belonged to roughly 9.5 million people, including some who had only applied to become customers and some who had already left.<sup>[5]</sup></p>
+<p>Two regulators took Optus to the Federal Court of Australia. The Australian Communications and Media Authority (ACMA) filed its case in May 2024.<sup>[3]</sup> The Australian Information Commissioner filed a separate one on August 8, 2025.<sup>[5]</sup></p>
+<p>Optus said it intended to defend the ACMA case. The account below of what went wrong comes largely from the ACMA's filing, so read it as an allegation, not a court finding.<sup>[1]</sup><sup>[3]</sup></p>
+</div>
+<h2>How it worked</h2>
+<p>The system at the center of the case was an API. An API is a doorway that lets one piece of software ask another for data, such as an app fetching your account details. A doorway like that needs a lock, meaning a check on who is asking.</p>
+<p>According to the ACMA, a coding error in September 2018 broke that check on two Optus web addresses: a main domain and a second one tied to it.<sup>[2]</sup><sup>[4]</sup> In August 2021, Optus noticed the error and fixed it on the main domain. The ACMA says Optus did not detect that the second address had the same fault, so that one stayed open.<sup>[1]</sup><sup>[2]</sup></p>
+<p>The second address was not doing useful work. The ACMA alleges it was "permitted to sit dormant and vulnerable to attack for two years" and was never retired, although there was no need for it.<sup>[3]</sup></p>
+<p>For three days in September 2022, the attacker was able to get past the broken check and send requests to the API.<sup>[1]</sup> Optus's interim chief executive said the attacker had exploited a previously unknown vulnerability that came from a historical coding error.<sup>[1]</sup></p>
+<h2>What it cost</h2>
+<p>The legal bill is not settled. The Information Commissioner alleges one contravention for each of the 9.5 million people affected, and the court can order up to A$2.22 million for each contravention.<sup>[5]</sup> That does not mean the final figure will be anything like the two numbers multiplied together. Whether Optus pays a penalty, and how much, is for the court to decide.<sup>[5]</sup></p>
+<p>We found no reported judgment in either case when this page was written, in December 2026.</p>
+<p>For customers, the cost was uncertainty. A password can be changed in a minute. The details that prove who you are, such as your name and date of birth, stay with you for life.</p>
+<h2>The missing control</h2>
+<p><strong>The missing control:</strong> decommissioning, which means switching off internet-facing systems once they are no longer needed.</p>
+<p>If the regulator's account is right, there were two chances to prevent this breach. The first came in 2021, when the error was found on one address and could have been searched for everywhere else. The second was open for years: the unused address could simply have been taken down. A door that no longer exists does not need a working lock.</p>
+<p>The lesson about the partial fix matters as much. When you find a mistake in one place, assume it has been copied. The same code, template or setting is usually running somewhere else, and an attacker needs only the copy you missed.</p>
+<h2>What to do in your business</h2>
+<ul>
+<li><strong>List your web addresses.</strong> Ask whoever manages your domain for every subdomain that points somewhere. Look for old shops, test sites, booking tools and campaign pages.</li>
+<li><strong>Retire what you don't need.</strong> If nobody can say what an address is for, find out what depends on it, then turn it off and remove its domain record.</li>
+<li><strong>Fix a fault everywhere.</strong> When your developer repairs a security problem, ask one more question: where else do we use this? Get the answer in writing.</li>
+<li><strong>Test the lock from outside.</strong> Ask your developer to confirm that customer records cannot be reached without logging in, and to repeat that check after every significant change.</li>
+<li><strong>Keep less data.</strong> Set a date for deleting the records of former customers and of people who never signed up, within the limits of what the law makes you keep.</li>
+</ul>
+
+  
+  <div class="watch">
+    <div class="mono">Watch the case</div>
+    <div class="vids"><div class="vid" data-d="2027-01-06" data-v="XEWXV7fd53M" data-title="The forgotten web address behind Optus&#x27;s breach"><div class="soon"><b>The forgotten web address behind Optus&#x27;s breach</b><span class="when">Drops 2027-01-06</span></div></div></div>
+  </div>
+
+  <div class="kit">
+    <div class="mono">Close the same gap</div>
+    <h3>Check your business for this control</h3>
+    <p>The free Heist Control Checklist walks through the controls behind every case on this site in about ten minutes. For ready-made policies, the Policy Pack has five editable templates, and the Insider Threat Kit covers risks from inside your own team.</p>
+    <div class="btns">
+      <a class="btn primary" href="/#checklist">Free checklist</a>
+      <a class="btn" href="https://cyberheists.gumroad.com/l/security-policy-pack" target="_blank" rel="noopener">Policy Pack ($19)</a>
+      <a class="btn" href="https://cyberheists.gumroad.com/l/insider-threat-kit" target="_blank" rel="noopener">Insider Threat Kit ($29)</a>
+    </div>
+  </div>
+
+  <div class="more"><div class="mono">More patching and monitoring cases</div><ul><li><a href="guide-patching-small-business.html">Guide: How a small business keeps software and devices patched, and why default passwords must go</a></li><li><a href="case-equifax-breach-expired-certificate.html">What caused the Equifax breach? An unpatched website and an expired certificate</a></li><li><a href="case-capital-one-cloud-breach.html">How the Capital One breach happened: one misconfigured cloud firewall</a></li><li><a href="case-knight-capital-2012.html">What happened to Knight Capital: $460 million lost in 45 minutes</a></li><li><a href="case-wannacry-2017.html">How WannaCry hit the NHS: the fix existed 2 months before the attack</a></li><li><a href="case-heartland-2008.html">How the Heartland breach happened: 130 million cards and an informant</a></li><li><a href="case-irish-hse-2021.html">How the HSE cyber attack happened: one spreadsheet and 8 weeks of ignored alerts</a></li><li><a href="controls.html#patching-monitoring">Every patching and monitoring control</a></li><li><a href="case-files.html">All case files</a></li></ul></div>
+
+  <p class="note" style="margin-top:30px">Facts are drawn from court records, government reports, company statements and reputable reporting, listed below. People are named only where they were convicted, pleaded guilty or spoke publicly in an official role.</p>
+  <div class="sources"><div class="mono" style="margin-bottom:10px">Sources</div><ol><li><a href="https://www.csoonline.com/article/2492520/optus-breach-occurred-due-to-a-coding-error-alleges-acma.html" target="_blank" rel="noopener">CSO Online: Optus breach occurred due to a coding error, alleges ACMA</a></li><li><a href="https://www.theregister.com/2024/06/21/optus_data_breach_faulty_api/" target="_blank" rel="noopener">The Register: Coding error in forgotten API blamed for massive data breach</a></li><li><a href="https://www.itnews.com.au/news/optus-breach-allegedly-enabled-by-access-control-coding-error-608985" target="_blank" rel="noopener">iTnews: Optus breach allegedly enabled by access control coding error</a></li><li><a href="https://www.lightreading.com/security/optus-domain-unsecured-for-four-years-led-to-data-breach-acma" target="_blank" rel="noopener">Light Reading: Optus domain unsecured for four years led to data breach</a></li><li><a href="https://www.oaic.gov.au/news/media-centre/australian-information-commissioner-takes-civil-penalty-action-against-optus" target="_blank" rel="noopener">Office of the Australian Information Commissioner: Australian Information Commissioner takes civil penalty action against Optus</a></li></ol></div>
+</article>
+
+<footer><div class="wrap">
+  <div>© 2026 Cyber Heists</div>
+  <div><a href="case-files.html">Case files</a><a href="guides.html">Guides</a><a href="controls.html">Controls</a><a href="watch.html">Watch</a><a href="https://www.youtube.com/channel/UC5vOa534zTOecZK9lgLDRYQ" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@cyber.heists" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/cyber.heists/" target="_blank" rel="noopener">Instagram</a> <a href="uploader.html">Uploader app</a> <a href="uploader-privacy.html">App privacy</a> <a href="uploader-terms.html">App terms</a></div>
+</div></footer>
+<script>
+const off=d=>(d>='2026-11-01'&&d<'2027-03-14')?'-05:00':'-04:00';
+const at=(d,t)=>new Date(d+'T'+(t||'12:00')+':00'+off(d)).getTime();
+document.querySelectorAll('.vid[data-d]').forEach(el=>{const d=el.dataset.d,t=el.dataset.t;
+ if(el.dataset.v&&Date.now()>=at(d,t)){el.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+el.dataset.v+'" title="'+(el.dataset.title||'Cyber Heists')+'" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';}
+ else{const s=el.querySelector('.when');if(s)s.textContent=(el.classList.contains('wide')?'Premieres ':'Drops ')+new Date(at(d,t)).toLocaleDateString('en-US',{month:'short',day:'numeric'});}});
+document.querySelectorAll('[data-live]').forEach(el=>{if(Date.now()<at(el.dataset.live,el.dataset.t))el.remove();});
+</script>
+</body>
+</html>
